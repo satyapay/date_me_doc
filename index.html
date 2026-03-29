@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<!-- saved from url=(0051)file:///Users/krithik/Downloads/date-me-arcade.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DATE ME DOC — ARCADE EDITION</title>
+<link href="./DATE ME DOC - FINAL_files/css2" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black: #0a0a0a;
+    --yellow: #f7e200;
+    --cyan: #ff69b4;
+    --magenta: #f700f7;
+    --red: #ff2222;
+    --green: #22ff44;
+    --white: #ffffff;
+    --dark-blue: #000033;
+    --pixel: 4px;
+  }
+
+  html { background: #000; }
+
+  body {
+    font-family: 'Press Start 2P', monospace;
+    background: var(--dark-blue);
+    color: var(--white);
+    max-width: 780px;
+    margin: 0 auto;
+    min-height: 100vh;
+    image-rendering: pixelated;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* scanline overlay */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,.15) 2px,
+      rgba(0,0,0,.15) 4px
+    );
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  /* pixel border mixin via box-shadow */
+  .pixel-border {
+    box-shadow:
+      0 -4px 0 var(--yellow),
+      0 4px 0 var(--yellow),
+      -4px 0 0 var(--yellow),
+      4px 0 0 var(--yellow),
+      -4px -4px 0 var(--yellow),
+      4px -4px 0 var(--yellow),
+      -4px 4px 0 var(--yellow),
+      4px 4px 0 var(--yellow);
+  }
+
+  .pixel-border-cyan {
+    box-shadow:
+      0 -4px 0 var(--cyan),
+      0 4px 0 var(--cyan),
+      -4px 0 0 var(--cyan),
+      4px 0 0 var(--cyan);
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--black);
+    border-bottom: 4px solid var(--yellow);
+    padding: 20px;
+    text-align: center;
+    position: relative;
+  }
+
+  .insert-coin {
+    font-size: 7px;
+    color: var(--yellow);
+    letter-spacing: .15em;
+    animation: blink 1s step-end infinite;
+    margin-bottom: 12px;
+  }
+
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  .game-title {
+    font-size: clamp(18px, 5vw, 32px);
+    color: var(--yellow);
+    text-shadow:
+      4px 4px 0 var(--red),
+      -2px -2px 0 var(--magenta);
+    line-height: 1.4;
+    margin-bottom: 8px;
+    image-rendering: pixelated;
+  }
+
+  .game-subtitle {
+    font-size: 7px;
+    color: var(--cyan);
+    letter-spacing: .1em;
+    line-height: 2;
+  }
+
+  /* health / love bar */
+  .stat-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px 20px;
+    background: #000022;
+    border-bottom: 4px solid var(--yellow);
+  }
+
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .bar-label {
+    font-size: 7px;
+    color: var(--yellow);
+    width: 90px;
+    flex-shrink: 0;
+  }
+
+  .bar-track {
+    flex: 1;
+    height: 16px;
+    background: #111;
+    border: 4px solid var(--white);
+    position: relative;
+    image-rendering: pixelated;
+  }
+
+  .bar-fill {
+    height: 100%;
+    animation: fillup 1.5s ease-out forwards;
+  }
+
+  @keyframes fillup { from { width: 0 } }
+
+  .bar-fill.green { background: var(--green); width: 85%; }
+  .bar-fill.cyan  { background: var(--cyan);  width: 92%; }
+  .bar-fill.yellow{ background: var(--yellow); width: 78%; }
+  .bar-fill.magenta{ background: var(--magenta); width: 60%; }
+
+  /* ── CHARACTER SELECT AREA ── */
+  .char-select {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    border-bottom: 4px solid var(--yellow);
+    min-height: 220px;
+  }
+
+  .char-sprite {
+    background: #000011;
+    border-right: 4px solid var(--yellow);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 16px;
+  }
+
+  /* CSS pixel art character */
+  .sprite-box {
+    width: 64px;
+    height: 80px;
+    position: relative;
+    image-rendering: pixelated;
+  }
+
+  .sprite-body {
+    width: 100%;
+    height: 100%;
+    background:
+      /* head */
+      linear-gradient(var(--cyan) 0, var(--cyan) 25%) no-repeat 16px 0 / 32px 24px,
+      /* eyes */
+      linear-gradient(var(--black) 0, var(--black) 100%) no-repeat 22px 8px / 6px 6px,
+      linear-gradient(var(--black) 0, var(--black) 100%) no-repeat 36px 8px / 6px 6px,
+      /* mouth */
+      linear-gradient(var(--black) 0, var(--black) 100%) no-repeat 26px 16px / 12px 4px,
+      /* torso */
+      linear-gradient(var(--magenta) 0, var(--magenta) 100%) no-repeat 10px 26px / 44px 28px,
+      /* legs */
+      linear-gradient(var(--yellow) 0, var(--yellow) 100%) no-repeat 10px 56px / 18px 24px,
+      linear-gradient(var(--yellow) 0, var(--yellow) 100%) no-repeat 36px 56px / 18px 24px;
+    animation: idle .6s step-end infinite;
+  }
+
+  @keyframes idle {
+    0%,100% { transform: translateY(0); }
+    50%      { transform: translateY(-4px); }
+  }
+
+  .char-name-tag {
+    font-size: 7px;
+    color: var(--yellow);
+    text-align: center;
+    line-height: 2;
+    animation: blink 1.4s step-end infinite;
+  }
+
+  /* PLAYER STATS */
+  .char-stats {
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .player-name {
+    font-size: clamp(12px, 3vw, 20px);
+    color: var(--yellow);
+    text-shadow: 3px 3px 0 var(--red);
+    margin-bottom: 8px;
+  }
+
+  .player-meta {
+    font-size: 7px;
+    color: var(--cyan);
+    line-height: 2.5;
+    margin-bottom: 12px;
+  }
+
+  .player-meta span { color: var(--white); }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .stat-item {
+    background: #000022;
+    border: 3px solid var(--cyan);
+    padding: 6px 8px;
+  }
+
+  .stat-item .s-key {
+    font-size: 6px;
+    color: var(--cyan);
+    margin-bottom: 4px;
+  }
+
+  .stat-item .s-val {
+    font-size: 10px;
+    color: var(--yellow);
+  }
+
+  /* ── MENU SECTIONS ── */
+  .menu-section {
+    border-bottom: 4px solid var(--yellow);
+    padding: 20px;
+  }
+
+  .menu-title {
+    font-size: 10px;
+    color: var(--yellow);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .menu-title::before { content: '▶'; color: var(--red); animation: blink .8s step-end infinite; }
+
+  .menu-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 4px;
+    border-bottom: 2px solid #001144;
+    transition: background .1s;
+    cursor: default;
+  }
+
+  .menu-item:hover { background: #001155; }
+  .menu-item:last-child { border-bottom: none; }
+
+  .menu-icon {
+    font-size: 12px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .menu-text {
+    font-size: 7px;
+    line-height: 2.2;
+    color: var(--white);
+  }
+
+  /* tag pills */
+  .pixel-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .pixel-tag {
+    font-size: 6px;
+    padding: 5px 10px;
+    background: #000;
+    border: 3px solid var(--magenta);
+    color: var(--magenta);
+    image-rendering: pixelated;
+    cursor: default;
+    transition: all .1s step-end;
+  }
+
+  .pixel-tag:hover {
+    background: var(--magenta);
+    color: var(--black);
+  }
+
+  /* two column */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+
+  .two-col .menu-section {
+    border-right: 4px solid var(--yellow);
+  }
+
+  .two-col .menu-section:last-child { border-right: none; }
+
+  /* ── URL / LINK-UP ── */
+  .link-up {
+    background: #000022;
+    padding: 20px;
+    border-bottom: 4px solid var(--yellow);
+  }
+
+  .link-up .menu-title { margin-bottom: 12px; }
+
+  .pixel-input-wrap {
+    display: flex;
+    gap: 0;
+    border: 4px solid var(--cyan);
+    background: #000;
+  }
+
+  .input-label {
+    background: var(--cyan);
+    color: var(--black);
+    font-size: 7px;
+    padding: 8px 10px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+  }
+
+  .pixel-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 7px;
+    color: var(--green);
+    padding: 8px 12px;
+    outline: none;
+    caret-color: var(--green);
+  }
+
+  .pixel-input::placeholder { color: #003300; }
+
+  .input-hint {
+    font-size: 6px;
+    color: #334;
+    margin-top: 8px;
+    line-height: 2;
+  }
+
+  /* ── CONTINUE SCREEN ── */
+  .continue-screen {
+    background: var(--black);
+    padding: 24px 20px;
+    text-align: center;
+  }
+
+  .continue-text {
+    font-size: 14px;
+    color: var(--yellow);
+    text-shadow: 3px 3px 0 var(--red);
+    animation: blink 1s step-end infinite;
+    margin-bottom: 12px;
+  }
+
+  .score-line {
+    font-size: 7px;
+    color: var(--cyan);
+    line-height: 2.5;
+  }
+
+  .hearts {
+    font-size: 16px;
+    letter-spacing: 6px;
+    margin: 12px 0;
+  }
+
+  /* editable */
+  [contenteditable] {
+    outline: none;
+    border-bottom: 2px solid var(--cyan);
+  }
+  [contenteditable]:focus { border-color: var(--yellow); background: #000033; }
+
+  @media (max-width: 540px) {
+    .char-select { grid-template-columns: 1fr; }
+    .char-sprite { border-right: none; border-bottom: 4px solid var(--yellow); }
+    .two-col { grid-template-columns: 1fr; }
+    .two-col .menu-section { border-right: none; }
+    .game-title { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <p class="insert-coin">► INSERT COIN ◄ INSERT COIN ► INSERT COIN ◄</p>
+  <div class="game-title">DATE ME<br>DOC</div>
+  <p class="game-subtitle">PLAYER SELECT · HEART METER LOADING · CHOOSE YOUR MATCH</p>
+</header>
+
+<!-- STAT BARS -->
+<div class="stat-bars">
+  <div class="bar-row">
+    <div class="bar-label">VIBES</div>
+    <div class="bar-track"><div class="bar-fill green"></div></div>
+  </div>
+  <div class="bar-row">
+    <div class="bar-label">HUMOR</div>
+    <div class="bar-track"><div class="bar-fill cyan"></div></div>
+  </div>
+  <div class="bar-row">
+    <div class="bar-label">KINDNESS</div>
+    <div class="bar-track"><div class="bar-fill yellow"></div></div>
+  </div>
+  <div class="bar-row">
+    <div class="bar-label">COOKING LVL</div>
+    <div class="bar-track"><div class="bar-fill magenta"></div></div>
+  </div>
+</div>
+
+<!-- CHARACTER SELECT -->
+<div class="char-select">
+  <div class="char-sprite">
+    <div class="sprite-box">
+      <div class="sprite-body"></div>
+    </div>
+    <div class="char-name-tag">P1<br>YOUR<br>NAME</div>
+  </div>
+  <div class="char-stats">
+    <div>
+      <div class="player-name" contenteditable="true" spellcheck="false">SATYA KRITHIK</div>
+      <div class="player-meta">
+        CLASS: <span contenteditable="true" spellcheck="false">CORPORATE SURVIVOR</span><br>
+        LEVEL: <span contenteditable="true" spellcheck="false">25</span> YRS OLD<br>
+        LOCATION: <span contenteditable="true" spellcheck="false">BEMGALURU</span><br>
+        STATUS: GLORIOUSLY SINGLE
+      </div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-item">
+        <div class="s-key">HEIGHT</div>
+        <div class="s-val" contenteditable="true" spellcheck="false">5'7"</div>
+      </div>
+      <div class="stat-item">
+        <div class="s-key">FAVE SHOW</div>
+        <div class="s-val" contenteditable="true" spellcheck="false">THE OFFICE</div>
+      </div>
+      <div class="stat-item">
+        <div class="s-key">PRONOUNS</div>
+        <div class="s-val" contenteditable="true" spellcheck="false">HE/HIM</div>
+      </div>
+      <div class="stat-item">
+        <div class="s-key">FAVE ARTIST</div>
+        <div class="s-val" contenteditable="true" spellcheck="false">LINKIN PARK</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN MENU -->
+<div class="menu-section">
+  <div class="menu-title">PLAYER PROFILE</div>
+  <div class="menu-item">
+    <span class="menu-icon">📜</span>
+    <div class="menu-text" contenteditable="true" spellcheck="false">
+      Hi. I made a Date Me Doc because the apps weren't cutting it and I believe in putting real effort into things that actually matter. I'm a soft-hearted person with an infectious smile who will absolutely suggest a second restaurant after the first one.
+    </div>
+  </div>
+
+</div>
+
+<!-- TWO COL -->
+<div class="two-col">
+  <div class="menu-section">
+    <div class="menu-title">POWER-UPS I HAVE</div>
+    <div class="menu-item">
+      <span class="menu-icon">⭐</span>
+      <div class="menu-text" contenteditable="true" spellcheck="false">Cook elaborate meals for people I like</div>
+    </div>
+    <div class="menu-item">
+      <span class="menu-icon">⭐</span>
+      <div class="menu-text" contenteditable="true" spellcheck="false">Remember your favorite snack after one mention</div>
+    </div>
+    <div class="menu-item">
+      <span class="menu-icon">⭐</span>
+      <div class="menu-text" contenteditable="true" spellcheck="false">Excellent at driving in Blr traffic</div>
+    </div>
+    <div class="menu-item">
+      <span class="menu-icon">⭐</span>
+      <div class="menu-text" contenteditable="true" spellcheck="false">My hairstyle and look changes after every haircut</div>
+    </div>
+  </div>
+  <div class="menu-section">
+    <div class="menu-title">KNOWN BUGS</div>
+    <div class="menu-item">
+      <span class="menu-icon">⚠️</span>
+      <div class="menu-text" contenteditable="true" spellcheck="false">I like Rameshwaram Cafe even after being a South Indian</div>
+    </div>
+    <div class="menu-item">
+      <span class="menu-icon">⚠️</span>
+      <div class="menu-text" contenteditable="true" spellcheck="false">Asks too many questions on dates</div>
+    </div>
+    <div class="menu-item">
+      <span class="menu-icon">⚠️</span>
+      <div class="menu-text" contenteditable="true" spellcheck="false">Emotionally unavailable to reality TV</div>
+    </div>
+    <div class="menu-item">
+      <span class="menu-icon">⚠️</span>
+      <div class="menu-text" contenteditable="true" spellcheck="false">I forget my keys</div>
+    </div>
+  </div>
+</div>
+
+<!-- QUEST LOG -->
+<div class="menu-section">
+  <div class="menu-title">SEEKING: FINAL BOSS CO-OP PARTNER</div>
+  <div class="menu-item">
+    <span class="menu-icon">💎</span>
+    <div class="menu-text" contenteditable="true" spellcheck="false">Genuinely kind to strangers and waitstaff (non-negotiable stat)</div>
+  </div>
+  <div class="menu-item">
+    <span class="menu-icon">💎</span>
+    <div class="menu-text" contenteditable="true" spellcheck="false">Can be weird in their own specific way and owns it completely</div>
+  </div>
+  <div class="menu-item">
+    <span class="menu-icon">💎</span>
+    <div class="menu-text" contenteditable="true" spellcheck="false">Has opinions but listens to yours too</div>
+  </div>
+  <div class="menu-item">
+    <span class="menu-icon">💎</span>
+    <div class="menu-text" contenteditable="true" spellcheck="false">Should like to play Sports</div>
+  </div>
+</div>
+
+<!-- SIDE QUEST / FIRST DATE -->
+<div class="menu-section">
+  <div class="menu-title">SIDE QUEST: FIRST DATE</div>
+  <div class="menu-item">
+    <span class="menu-icon">🗺️</span>
+    <div class="menu-text" contenteditable="true" spellcheck="false">
+      LOW PRESSURE MISSION. SUGGESTED ROUTE: an arcade game → coffee shop → walk with no destination. OBJECTIVE: good conversation. BONUS ROUND unlocks if vibes are high.
+    </div>
+  </div>
+</div>
+
+<!-- LINK UP / URL -->
+<div class="link-up">
+  <div class="menu-title">LINK-UP: FIND ME ON THE WEB</div>
+  <div class="pixel-input-wrap">
+    <div class="input-label">URL:</div>
+    <input class="pixel-input" type="url" placeholder="yourlink.com · blog · date-me doc · portfolio">
+  </div>
+  <p class="input-hint">NO XXX CONTENT · KEEP IT CLASSY · PRESS ENTER TO SUBMIT</p>
+</div>
+
+<!-- CONTINUE -->
+<div class="continue-screen">
+  <div class="continue-text">PRESS START TO CONNECT</div>
+  <div class="hearts">❤️ ❤️ ❤️</div>
+  <div class="score-line">
+    HI-SCORE: YOUR FUTURE TOGETHER<br>
+    LIVES REMAINING: INFINITE
+  </div>
+</div>
+
+
+
+</body></html>
